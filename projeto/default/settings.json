@@ -1,0 +1,21 @@
+{
+  "enabledMcpjsonServers": [],
+  "permissions": {
+    "allow": [
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(git add *)",
+      "Bash(git commit *)"
+    ],
+    "deny": [
+      "Artifact",
+      "ScheduleWakeup",
+      "ListAgents",
+      "Bash(git push *)",
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(./secrets/**)",
+      "Read(./dados/**)"
+    ]
+  }
+}

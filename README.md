@@ -33,6 +33,7 @@ howto-claude/
 │   │   ├── .mcp.json                    Context7 do projeto
 │   │   └── rules/
 │   │       └── context7.md              quando consultar o Context7
+│   ├── default/     settings.json  CLAUDE.template.md
 │   ├── python/      settings.json  CLAUDE.template.md
 │   ├── go/          settings.json  CLAUDE.template.md
 │   ├── dart/        settings.json  CLAUDE.template.md
@@ -65,7 +66,7 @@ Em um projeto novo:
 ~/howto-claude/scripts/novo-projeto.sh python ~/projetos/meu-sistema
 ```
 
-Copia `projeto/python/settings.json` para `.claude/settings.json`, copia `projeto/comum/rules/` para `.claude/rules/` e `projeto/comum/.mcp.json` para a raiz, acrescenta `projeto/python/CLAUDE.template.md` ao `CLAUDE.md` do projeto e coloca `.claude/settings.local.json` no `.gitignore`. Não sobrescreve `settings.json`, regras nem `.mcp.json` existentes. Os modelos não se chamam `CLAUDE.md` porque o Claude Code carregaria cada um como instrução de subpasta ao editar este repositório.
+Copia `projeto/python/settings.json` para `.claude/settings.json`, copia `projeto/comum/rules/` para `.claude/rules/` e `projeto/comum/.mcp.json` para a raiz, acrescenta `projeto/python/CLAUDE.template.md` ao `CLAUDE.md` do projeto e coloca `.claude/settings.local.json` no `.gitignore`. Não sobrescreve `settings.json`, regras nem `.mcp.json` existentes. Sem o diretório, aplica na pasta atual. Com a linguagem `default` (`novo-projeto.sh default [diretório]`), aplica `projeto/default/` e não copia o Context7 (regra e `.mcp.json`). Os modelos não se chamam `CLAUDE.md` porque o Claude Code carregaria cada um como instrução de subpasta ao editar este repositório.
 
 > O Claude Code grava no `~/.claude/settings.json` (por exemplo, ao salvar modelo/esforço pelo `/model`). Essas mudanças ficam só lá; rodar o script de novo volta as chaves que estão no repositório para o valor do repositório.
 
@@ -233,6 +234,7 @@ Cada modelo traz uma seção **Arquitetura** para preencher (propósito, estrutu
 
 | Linguagem | Modelos | LSP | Formatação (hook) | Bloqueios de leitura | Observações |
 |---|---|---|---|---|---|
+| Default | [`settings.json`](projeto/default/settings.json) · [`CLAUDE.template.md`](projeto/default/CLAUDE.template.md) | — | — | `.env`, `.env.*`, `secrets/`, `dados/` | Sem Context7. Libera só `git status/diff/add/commit`; nega `git push`, `Artifact`, `ScheduleWakeup` e `ListAgents`. |
 | Python | [`settings.json`](projeto/python/settings.json) · [`CLAUDE.template.md`](projeto/python/CLAUDE.template.md) | `pyright-lsp` (binário: `pyright`) | `ruff format` | `.env`, `secrets/`, `dados/` | `pytest -q --tb=short` nos testes da tarefa. |
 | Go | [`settings.json`](projeto/go/settings.json) · [`CLAUDE.template.md`](projeto/go/CLAUDE.template.md) | `gopls-lsp` (já ligado no global; `gopls` precisa estar no PATH) | `gofmt -w` | `.env`, `secrets/`, `*.pem`, `*.key` | Troque por `goimports -w` se usar. `go test -race` em código concorrente. |
 | Dart/Flutter | [`settings.json`](projeto/dart/settings.json) · [`CLAUDE.template.md`](projeto/dart/CLAUDE.template.md) | **Sem plugin oficial** | `dart format` | `.env`, `key.properties`, `*.jks`, `*.keystore` | Sem LSP, `flutter analyze` faz a verificação. Dá para criar um plugin próprio com `.lsp.json` apontando para `dart language-server`. Confira se seu Flutter aceita `--reporter failures-only`. |
