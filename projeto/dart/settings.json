@@ -1,0 +1,40 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(flutter test *)",
+      "Bash(flutter analyze *)",
+      "Bash(dart test *)",
+      "Bash(dart analyze *)",
+      "Bash(dart format *)",
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(git add *)",
+      "Bash(git commit *)"
+    ],
+    "ask": [
+      "Bash(flutter pub add *)",
+      "Bash(dart pub add *)",
+      "Bash(flutter pub upgrade *)"
+    ],
+    "deny": [
+      "Bash(git push *)",
+      "Read(.env)",
+      "Read(./android/key.properties)",
+      "Read(**/*.jks)",
+      "Read(**/*.keystore)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=$(jq -r '.tool_input.file_path // empty'); case \"$f\" in *.dart) dart format \"$f\" >/dev/null;; esac"
+          }
+        ]
+      }
+    ]
+  }
+}
