@@ -352,3 +352,9 @@ Rotina sugerida: `/usage` uma vez por semana; remover o que consome mais do que 
 - [Code intelligence plugins](https://code.claude.com/docs/en/plugins/code-intelligence.md): LSP por linguagem
 - [Chrome](https://code.claude.com/docs/en/chrome.md): Claude in Chrome
 - [Tools reference](https://code.claude.com/docs/en/tools-reference.md): WebFetch e subagente web-fetch
+
+## Créditos
+
+- [Refactoring.Guru: Design Patterns](https://refactoring.guru/design-patterns): base da skill `design-patterns` (catálogo dos padrões e exemplos por linguagem).
+- [I spent 6 months tuning Claude Code: here's the exact setup that finally worked](https://medium.com/@bozhidarkamenski/i-spent-6-months-tuning-claude-code-heres-the-exact-setup-that-finally-worked-6a2d143fa213), de Bozhidar Kamenski: ponto de partida da configuração.
+- [Claude](https://claude.ai) (Anthropic), via Claude Code: coautor da configuração, das skills e deste guia.
