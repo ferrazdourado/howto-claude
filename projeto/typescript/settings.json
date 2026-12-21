@@ -1,4 +1,5 @@
 {
+  "enabledMcpjsonServers": ["context7"],
   "enabledPlugins": {
     "typescript-lsp@claude-plugins-official": true
   },
@@ -18,6 +19,9 @@
     ],
     "ask": ["Bash(npm install *)", "Bash(npm uninstall *)"],
     "deny": [
+      "Artifact",
+      "ScheduleWakeup",
+      "ListAgents",
       "Bash(git push *)",
       "Bash(npm publish *)",
       "Read(.env)",

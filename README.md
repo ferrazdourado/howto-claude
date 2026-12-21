@@ -1,6 +1,6 @@
 # HowTo Claude
 
-Minhas configurações do Claude Code, versionadas num só lugar: instruções globais, agentes, skill de design patterns, settings global e modelos de settings por linguagem. Aplico em qualquer máquina com um script.
+Minhas configurações do Claude Code, versionadas num só lugar: instruções e regras globais, agentes, skill de design patterns, avaliação de MCPs, settings global e modelos de settings por linguagem. Aplico em qualquer máquina com um script.
 
 > Objetivo principal: **reduzir consumo de tokens sem perder qualidade**. A maior parte do gasto excessivo vem de subagentes desnecessários (cada um começa do zero e relê o contexto), de `max effort` usado como padrão e de trocas de modelo no meio da sessão (cada modelo tem cache próprio).
 
@@ -29,11 +29,15 @@ howto-claude/
 │       └── security-review/
 │           └── SKILL.md                 checklist de segurança do diff
 ├── projeto/                             → modelos para cada repositório
-│   ├── python/      settings.json  CLAUDE.md
-│   ├── go/          settings.json  CLAUDE.md
-│   ├── dart/        settings.json  CLAUDE.md
-│   ├── swift/       settings.json  CLAUDE.md
-│   └── typescript/  settings.json  CLAUDE.md
+│   ├── comum/
+│   │   ├── .mcp.json                    Context7 do projeto
+│   │   └── rules/
+│   │       └── context7.md              quando consultar o Context7
+│   ├── python/      settings.json  CLAUDE.template.md
+│   ├── go/          settings.json  CLAUDE.template.md
+│   ├── dart/        settings.json  CLAUDE.template.md
+│   ├── swift/       settings.json  CLAUDE.template.md
+│   └── typescript/  settings.json  CLAUDE.template.md
 ├── local/
 │   └── settings.local.json.example      modelo de .claude/settings.local.json
 └── scripts/
@@ -48,7 +52,12 @@ git clone <url> ~/howto-claude
 ~/howto-claude/scripts/install.sh
 ```
 
-O script cria links simbólicos de `CLAUDE.md`, `settings.json`, `agents/` e `skills/` em `~/.claude/`. O que já existir lá (e não for link) vai para `~/.claude/backup-<data>/`.
+O script instala em `~/.claude/`:
+
+- `CLAUDE.md`: vira link simbólico; o arquivo que já existir lá (e não for link) vai para `~/.claude/backup-<data>/`.
+- `settings.json`: **não** é link. As chaves de `global/settings.json` são mescladas no arquivo existente com `jq`: atualiza as que já existem, acrescenta as que faltam e mantém as demais. Objetos aninhados são mesclados chave a chave e listas (ex.: `permissions.allow`) são unidas, sem repetir itens. Antes de alterar, copia o original para o backup.
+- `rules/`, `agents/` e `skills/`: liga **item por item** e só acrescenta o que falta. Skills, agentes e regras de outras origens (plugins, claude.ai, Orca) ficam intactos. Um item com o mesmo nome que difere do repositório é pulado com aviso; uma cópia idêntica vai para o backup e vira link.
+- Pode rodar de novo a qualquer momento para ligar itens novos do repositório.
 
 Em um projeto novo:
 
@@ -56,9 +65,9 @@ Em um projeto novo:
 ~/howto-claude/scripts/novo-projeto.sh python ~/projetos/meu-sistema
 ```
 
-Copia `projeto/python/settings.json` para `.claude/settings.json`, acrescenta `projeto/python/CLAUDE.md` ao `CLAUDE.md` do projeto e coloca `.claude/settings.local.json` no `.gitignore`. Não sobrescreve um `settings.json` existente.
+Copia `projeto/python/settings.json` para `.claude/settings.json`, copia `projeto/comum/rules/` para `.claude/rules/` e `projeto/comum/.mcp.json` para a raiz, acrescenta `projeto/python/CLAUDE.template.md` ao `CLAUDE.md` do projeto e coloca `.claude/settings.local.json` no `.gitignore`. Não sobrescreve `settings.json`, regras nem `.mcp.json` existentes. Os modelos não se chamam `CLAUDE.md` porque o Claude Code carregaria cada um como instrução de subpasta ao editar este repositório.
 
-> O Claude Code grava no `~/.claude/settings.json` (por exemplo, ao salvar modelo/esforço pelo `/model`). Com o link, essas mudanças aparecem como diff neste repositório: revise antes de commitar e **nunca** coloque segredos nesse arquivo.
+> O Claude Code grava no `~/.claude/settings.json` (por exemplo, ao salvar modelo/esforço pelo `/model`). Essas mudanças ficam só lá; rodar o script de novo volta as chaves que estão no repositório para o valor do repositório.
 
 Mudanças em `CLAUDE.md` e `settings.json` valem a partir da próxima sessão (ou após `/clear`). Os hooks de formatação precisam do `jq`.
 
@@ -82,6 +91,8 @@ Arquivo: [`global/CLAUDE.md`](global/CLAUDE.md)
 - **Nada de `/clear` entre etapas da mesma funcionalidade.** Limparia o contexto que deixa documentação e testes baratos. Use `/clear` entre funcionalidades diferentes.
 - **Pipes que escondem código de saída** (`pytest | tail -20`) fazem um teste que falhou parecer aprovado: o código de saída é o do `tail`.
 - **Comandos de linguagem** (pytest, go test…) ficam no `CLAUDE.md` de cada projeto, não aqui.
+
+**Regras** (`global/rules/`, se existir): arquivos `.md` carregados junto com o `CLAUDE.md` global. A do Context7 fica em [`projeto/comum/rules/`](projeto/comum/rules/), para valer só em projetos de código (ver seção 7).
 
 ---
 
@@ -210,21 +221,25 @@ Cada modelo traz uma seção **Arquitetura** para preencher (propósito, estrutu
 | `enabledPlugins` com LSP | Diagnóstico de tipos e imports logo após cada edição e navegação por símbolo: menos leituras de arquivo e menos ciclos de build. |
 | `permissions.allow` | Comandos de rotina sem pedir aprovação. Casam pelo começo: `Bash(go test *)` libera qualquer argumento. `Bash(x:*)` equivale a `Bash(x *)`. |
 | `permissions.ask` | Pede confirmação; usado para instalar dependências. |
-| `permissions.deny` | Bloqueia. `git push` fica com você; `Read(...)` impede o envio de segredos e dados reais à API. `.claudeignore` **não tem efeito**. |
+| `permissions.deny` | Bloqueia. `git push` fica com você; `Read(...)` impede o envio de segredos e dados reais à API. `.claudeignore` **não tem efeito**. `Artifact`, `ScheduleWakeup` e `ListAgents` saem do contexto (~11k tokens fixos por sessão; zero uso no histórico). |
 | `hooks.PostToolUse` | Formatação automática após cada edição: determinística, e o Claude não gasta turnos com estilo. Requer `jq`. |
 | `effortLevel` | No arquivo de projeto **vale** (diferente do de usuário). Use se um projeto precisar de outro esforço fixo. |
 
 > Ajuste os caminhos de `deny` para os reais do projeto. Dados de produção, dumps e fixtures com dados pessoais não deveriam estar no repositório; se estiverem, bloqueie a leitura (LGPD).
 
+> Para usar uma ferramenta negada (página publicada no claude.ai, `/loop` sem intervalo, mensagem para outra sessão), tire-a do `deny` do `.claude/settings.json` do projeto. Não dá para reativar pelo `settings.local.json`: `deny` vence em qualquer nível.
+
 ### Por linguagem
 
 | Linguagem | Modelos | LSP | Formatação (hook) | Bloqueios de leitura | Observações |
 |---|---|---|---|---|---|
-| Python | [`settings.json`](projeto/python/settings.json) · [`CLAUDE.md`](projeto/python/CLAUDE.md) | `pyright-lsp` (binário: `pyright`) | `ruff format` | `.env`, `secrets/`, `dados/` | `pytest -q --tb=short` nos testes da tarefa. |
-| Go | [`settings.json`](projeto/go/settings.json) · [`CLAUDE.md`](projeto/go/CLAUDE.md) | `gopls-lsp` (já ligado no global) | `gofmt -w` | `.env`, `secrets/`, `*.pem`, `*.key` | Troque por `goimports -w` se usar. `go test -race` em código concorrente. |
-| Dart/Flutter | [`settings.json`](projeto/dart/settings.json) · [`CLAUDE.md`](projeto/dart/CLAUDE.md) | **Sem plugin oficial** | `dart format` | `.env`, `key.properties`, `*.jks`, `*.keystore` | Sem LSP, `flutter analyze` faz a verificação. Dá para criar um plugin próprio com `.lsp.json` apontando para `dart language-server`. Confira se seu Flutter aceita `--reporter failures-only`. |
-| Swift | [`settings.json`](projeto/swift/settings.json) · [`CLAUDE.md`](projeto/swift/CLAUDE.md) | `swift-lsp` (`sourcekit-lsp` vem com a toolchain) | `swift format --in-place` | `.env`, `*.p12`, `*.p8`, `*.mobileprovision` | `xcodebuild` sempre com `-quiet`. Em `.xcodeproj`, o `sourcekit-lsp` pode exigir um build server (ex.: `xcode-build-server`). `swift format` só a partir da toolchain Swift 6. |
-| TypeScript/JS | [`settings.json`](projeto/typescript/settings.json) · [`CLAUDE.md`](projeto/typescript/CLAUDE.md) | `typescript-lsp` (binário: `typescript-language-server`) | `prettier --write` | `.env`, `.env.*` | `npx` liberado só para ferramentas específicas: `Bash(npx *)` permitiria baixar e executar qualquer pacote. `npm publish` bloqueado. |
+| Python | [`settings.json`](projeto/python/settings.json) · [`CLAUDE.template.md`](projeto/python/CLAUDE.template.md) | `pyright-lsp` (binário: `pyright`) | `ruff format` | `.env`, `secrets/`, `dados/` | `pytest -q --tb=short` nos testes da tarefa. |
+| Go | [`settings.json`](projeto/go/settings.json) · [`CLAUDE.template.md`](projeto/go/CLAUDE.template.md) | `gopls-lsp` (já ligado no global; `gopls` precisa estar no PATH) | `gofmt -w` | `.env`, `secrets/`, `*.pem`, `*.key` | Troque por `goimports -w` se usar. `go test -race` em código concorrente. |
+| Dart/Flutter | [`settings.json`](projeto/dart/settings.json) · [`CLAUDE.template.md`](projeto/dart/CLAUDE.template.md) | **Sem plugin oficial** | `dart format` | `.env`, `key.properties`, `*.jks`, `*.keystore` | Sem LSP, `flutter analyze` faz a verificação. Dá para criar um plugin próprio com `.lsp.json` apontando para `dart language-server`. Confira se seu Flutter aceita `--reporter failures-only`. |
+| Swift | [`settings.json`](projeto/swift/settings.json) · [`CLAUDE.template.md`](projeto/swift/CLAUDE.template.md) | `swift-lsp` (`sourcekit-lsp` vem com a toolchain) | `swift format --in-place` | `.env`, `*.p12`, `*.p8`, `*.mobileprovision` | `xcodebuild` sempre com `-quiet`. Em `.xcodeproj`, o `sourcekit-lsp` pode exigir um build server (ex.: `xcode-build-server`). `swift format` só a partir da toolchain Swift 6. |
+| TypeScript/JS | [`settings.json`](projeto/typescript/settings.json) · [`CLAUDE.template.md`](projeto/typescript/CLAUDE.template.md) | `typescript-lsp` (binário: `typescript-language-server`) | `prettier --write` | `.env`, `.env.*` | `npx` liberado só para ferramentas específicas: `Bash(npx *)` permitiria baixar e executar qualquer pacote. `npm publish` bloqueado. |
+
+Sem modelo próprio, mas com plugin oficial: Java (`jdtls-lsp`, binário `jdtls`) e C/C++ (`clangd-lsp`, binário `clangd`, que vem com o Xcode Command Line Tools). Úteis ao navegar em repositórios grandes nessas linguagens; ligue com `enabledPlugins` no `.claude/settings.local.json` do repositório.
 
 Instalar um plugin de LSP (uma vez por máquina):
 
@@ -252,6 +267,30 @@ O global desliga os conectores do claude.ai. Para usar num projeto específico:
 2. **MCP exclusivo do projeto** (ex.: banco de dados): declare em `.mcp.json` na raiz e aprove só o necessário com `"enabledMcpjsonServers": ["nome-do-servidor"]`. Para rejeitar servidores de um `.mcp.json` de terceiros: `"disabledMcpjsonServers": [...]`.
 
 Um projeto **não consegue** ligar o Claude in Chrome pelo `settings.json` (proteção contra repositórios que tentem acessar seu navegador). Use `claude --chrome`.
+
+### Context7 (por projeto)
+
+Ligado só nos projetos de código: o `novo-projeto.sh` copia [`projeto/comum/.mcp.json`](projeto/comum/.mcp.json) para a raiz e [`context7.md`](projeto/comum/rules/context7.md) para `.claude/rules/`, e os modelos de `settings.json` já aprovam o servidor (`"enabledMcpjsonServers": ["context7"]`). Fora deles, nem o servidor nem a regra entram no contexto.
+
+A chave vem da variável `CONTEXT7_API_KEY` e **não** vai para o git. Exporte-a no `~/.zshrc`:
+
+```bash
+export CONTEXT7_API_KEY="<sua-chave>"
+```
+
+Num projeto criado antes disso, copie os dois arquivos à mão ou rode o script de novo (ele não sobrescreve o que já existe, mas acrescenta o modelo ao `CLAUDE.md` outra vez).
+
+### MCPs avaliados (dez/2026)
+
+Regra: se existe uma ferramenta de linha de comando boa (`gh`, `sqlite3`, `curl`), ela custa menos que um MCP.
+
+| MCP | Veredito | Motivo |
+|---|---|---|
+| context7 | Usar | Evita API desatualizada. |
+| playwright-mcp | Não | Claude in Chrome cobre o uso interativo. Para testes sem janela, o próprio projeto recomenda `playwright-cli` + skills, que gastam menos tokens. |
+| fetch (modelcontextprotocol) | Não | O `web-fetch` roda em Haiku e devolve só a resposta. O fetch MCP põe markdown bruto (5000 caracteres por chamada) no contexto principal. |
+| Serena | Não, por ora | Os plugins de LSP (seção 5) cobrem navegação e diagnóstico. O Serena acrescenta edição por símbolo e Dart, mas custa ~29 ferramentas, uma pasta `.serena/` por projeto e licença GPL. Reavaliar se faltar edição por símbolo. |
+| GitHub, SQLite, Filesystem, Git, Memory | Não | `gh`, `sqlite3`, ferramentas nativas e memória em arquivo já fazem isso. |
 
 ---
 
@@ -296,6 +335,7 @@ Rotina sugerida: `/usage` uma vez por semana; remover o que consome mais do que 
 - **Subagentes têm cache de 5 minutos**, mesmo na assinatura (a sessão principal tem 1 hora).
 - **Vírgula faltando** entre blocos do JSON invalida o arquivo inteiro.
 - **`.claudeignore` não existe** para o Claude Code; use `Read(...)` em `deny`.
+- **Binário do LSP fora do PATH** faz o plugin falhar (`Executable not found in $PATH`, na aba Errors de `/plugin`). Ex.: `gopls` fica em `$(go env GOPATH)/bin` (padrão `~/go/bin`), que o instalador do Go não põe no PATH. Acrescente-o no perfil do shell e reinicie o Claude Code.
 
 ---
 

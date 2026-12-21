@@ -1,4 +1,5 @@
 {
+  "enabledMcpjsonServers": ["context7"],
   "enabledPlugins": {
     "pyright-lsp@claude-plugins-official": true
   },
@@ -15,6 +16,9 @@
     ],
     "ask": ["Bash(pip install *)", "Bash(uv add *)"],
     "deny": [
+      "Artifact",
+      "ScheduleWakeup",
+      "ListAgents",
       "Bash(git push *)",
       "Read(.env)",
       "Read(.env.*)",

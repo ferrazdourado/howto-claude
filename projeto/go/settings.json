@@ -1,4 +1,5 @@
 {
+  "enabledMcpjsonServers": ["context7"],
   "permissions": {
     "allow": [
       "Bash(go test *)",
@@ -13,6 +14,9 @@
     ],
     "ask": ["Bash(go get *)", "Bash(go mod tidy)"],
     "deny": [
+      "Artifact",
+      "ScheduleWakeup",
+      "ListAgents",
       "Bash(git push *)",
       "Read(.env)",
       "Read(./secrets/**)",

@@ -1,4 +1,9 @@
 {
+  "effortLevel": "high",
+  "enabledPlugins": {
+    "pyright-lsp@claude-plugins-official": true
+  },
+  "enabledMcpjsonServers": ["postgres-dev","context7"],
   "permissions": {
     "allow": [
       "Bash(psql -h localhost *)"

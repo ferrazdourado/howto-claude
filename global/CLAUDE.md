@@ -17,6 +17,14 @@
 - Não releia arquivos ou trechos de documentação que ainda estão no contexto.
 - A cada tarefa, rode só os testes relacionados ao que mudou; a suíte completa fica para o fim da fase ou quando eu pedir.
 
+## Comentários, docstrings e commits
+- Comentários explicam só o porquê não óbvio (restrição, workaround, regra de negócio). O quê fica claro pelo código e pelos nomes.
+- Docstrings descrevem o contrato atual: o que faz, parâmetros, retorno e erros. Na maioria das funções, de uma a três linhas.
+- Nunca registre histórico no código: nada de "corrigido no ER20", "antes era X", "alterado para Y". Histórico vai na mensagem de commit.
+- Ao alterar uma função, reescreva a docstring para o comportamento novo, sem acrescentar parágrafos sobre a mudança.
+- Workaround temporário pode ter comentário curto com a referência e a condição de remoção (ex.: "contorna bug da lib X, issue #123; remover na 2.0").
+- Mensagem de commit: título curto com o código do erro ou da demanda (ex.: `ER20: ...`) e, no corpo, o que mudou e por quê.
+
 ## Skills
 - Ao propor arquitetura, refatorar ou revisar a estrutura do código, consulte a skill `design-patterns` na seção da linguagem do projeto.
 - Antes de concluir mudanças em autenticação, autorização, dados pessoais, dinheiro ou criptografia, aplique a skill `security-review`.
