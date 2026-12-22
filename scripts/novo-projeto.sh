@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Uso: h2c init [diretório] [linguagem] (h2c é o link criado pelo install.sh; ou scripts/novo-projeto.sh)
 # Linguagens: python, go, dart, swift, typescript; sem linguagem, aplica o modelo projeto/default.
+# Sem parâmetros, ou com -h, --help ou help, mostra a apresentação e a ajuda.
 # Diretório "." ou omitido: o corrente. Para informar a linguagem, o diretório é obrigatório.
 # Copia o settings.json do modelo para .claude/ e acrescenta o template ao CLAUDE.md do projeto;
 # com linguagem, copia também as regras comuns e o .mcp.json comum.
@@ -8,6 +9,30 @@
 set -euo pipefail
 
 LINGUAGENS="python go dart swift typescript"
+
+ajuda() {
+  local cmd
+  cmd="$(basename "$0")"
+  cat <<EOF
+h2c (HowTo Claude): prepara um projeto para o Claude Code gastando menos tokens.
+Cria o .claude/settings.json (permissões, LSP e formatação), as regras, o .mcp.json
+e o CLAUDE.md a partir de um modelo. Não sobrescreve o que já existe.
+
+Uso:
+  $cmd init [diretório] [linguagem]
+
+  diretório   pasta do projeto; "." ou omitido: a atual (obrigatório com linguagem)
+  linguagem   ${LINGUAGENS// /, }
+              omitida: modelo sem linguagem, sem LSP, formatação nem Context7
+
+Exemplos:
+  $cmd init .              modelo sem linguagem na pasta atual
+  $cmd init . go           projeto Go na pasta atual
+  $cmd init ~/api python   projeto Python em ~/api
+
+Ajuda: $cmd --help
+EOF
+}
 
 falhar() {
   {
@@ -25,7 +50,10 @@ eh_linguagem() {
   esac
 }
 
-[ "${1:-}" = init ] || falhar "o primeiro parâmetro deve ser init"
+case "${1:-}" in
+  "" | -h | --help | help) ajuda; exit 0 ;;
+esac
+[ "$1" = init ] || falhar "o primeiro parâmetro deve ser init"
 [ $# -le 3 ] || falhar "parâmetros demais"
 TARGET="${2:-.}"
 LINGUAGEM="${3:-}"
