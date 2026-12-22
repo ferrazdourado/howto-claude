@@ -1,17 +1,23 @@
 #!/usr/bin/env bash
-# Uso: scripts/novo-projeto.sh <default|python|go|dart|swift|typescript> [diretório do projeto]
-# Sem diretório, usa o atual. Copia o settings.json da linguagem para .claude/ e acrescenta o modelo
-# ao CLAUDE.md do projeto; fora do default, copia também as regras comuns e o .mcp.json comum.
+# Uso: scripts/novo-projeto.sh <init|python|go|dart|swift|typescript> [diretório do projeto]
+# init aplica o modelo sem linguagem (projeto/default). Diretório "." ou omitido: o corrente.
+# Copia o settings.json do modelo para .claude/ e acrescenta o template
+# ao CLAUDE.md do projeto; fora do init, copia também as regras comuns e o .mcp.json comum.
 # Não sobrescreve arquivos existentes.
 set -euo pipefail
 
-LANG_DIR="${1:?informe a linguagem: default, python, go, dart, swift ou typescript}"
+USO="informe init ou a linguagem: python, go, dart, swift ou typescript"
+MODELO="${1:?$USO}"
 TARGET="${2:-.}"
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-SRC="$REPO/projeto/$LANG_DIR"
+case "$MODELO" in
+  init) SRC="$REPO/projeto/default" ;;
+  default) echo "modelo desconhecido: default; $USO"; exit 1 ;;
+  *) SRC="$REPO/projeto/$MODELO" ;;
+esac
 COMUM="$REPO/projeto/comum"
 
-[ -d "$SRC" ] || { echo "linguagem desconhecida: $LANG_DIR"; exit 1; }
+[ -d "$SRC" ] || { echo "modelo desconhecido: $MODELO; $USO"; exit 1; }
 mkdir -p "$TARGET/.claude"
 
 if [ -e "$TARGET/.claude/settings.json" ]; then
@@ -30,8 +36,8 @@ copiar_se_ausente() {
   fi
 }
 
-# O default não liga o Context7 (enabledMcpjsonServers vazio); o .mcp.json só geraria pedido de aprovação.
-if [ "$LANG_DIR" != default ]; then
+# O init não liga o Context7 (enabledMcpjsonServers vazio); o .mcp.json só geraria pedido de aprovação.
+if [ "$MODELO" != init ]; then
   mkdir -p "$TARGET/.claude/rules"
   for rule in "$COMUM"/rules/*.md; do
     copiar_se_ausente "$rule" "$TARGET/.claude/rules/$(basename "$rule")"
@@ -46,9 +52,9 @@ echo "atualizado: $TARGET/CLAUDE.md"
 grep -qxF '.claude/settings.local.json' "$TARGET/.gitignore" 2>/dev/null \
   || echo '.claude/settings.local.json' >> "$TARGET/.gitignore"
 echo "Revise os caminhos de deny em .claude/settings.json antes de commitar."
-if [ "$LANG_DIR" = default ]; then
+if [ "$MODELO" = init ]; then
   cat <<EOF
-Modelo default aplicado. Se o projeto for de outra linguagem, adeque:
+Projeto iniciado com o modelo sem linguagem. Se o projeto for de outra linguagem, adeque:
 - Com modelo próprio (python, go, dart, swift, typescript): prefira rodar este script com a linguagem.
 - Context7 não foi configurado: para ligá-lo, copie $COMUM/.mcp.json para a raiz,
   $COMUM/rules/context7.md para .claude/rules/ e ponha "context7" em enabledMcpjsonServers.
