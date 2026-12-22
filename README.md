@@ -21,11 +21,9 @@ howto-claude/
 │   └── skills/
 │       ├── design-patterns/
 │       │   ├── SKILL.md                 índice e regras gerais
-│       │   ├── dart.md
-│       │   ├── go.md
-│       │   ├── python.md
-│       │   ├── swift.md
-│       │   └── typescript.md
+│       │   └── <linguagem>/              dart, go, python, swift, typescript
+│       │       ├── arquitetura.md
+│       │       └── padroes.md
 │       └── security-review/
 │           └── SKILL.md                 checklist de segurança do diff
 ├── projeto/                             → modelos para cada repositório
