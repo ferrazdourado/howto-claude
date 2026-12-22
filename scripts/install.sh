@@ -12,6 +12,9 @@
 # Itens que já estão em ~/.claude (de outros plugins, do claude.ai ou feitos à mão)
 # nunca são movidos nem sobrescritos. A única exceção é uma cópia idêntica à do
 # repositório: ela vai para o backup e vira link, sem perda de conteúdo.
+#
+# h2c: link em ~/.local/bin para scripts/novo-projeto.sh, para rodá-lo de qualquer pasta.
+# Um h2c que já exista e não seja deste repositório é pulado com aviso.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
@@ -121,11 +124,31 @@ link_items() {
   done
 }
 
+link_h2c() {
+  local src="$REPO/scripts/novo-projeto.sh" bin="$HOME/.local/bin"
+  local dst="$bin/h2c"
+  mkdir -p "$bin"
+  if [ -L "$dst" ] && [ "$(readlink "$dst")" = "$src" ]; then
+    echo "ok:      $dst"
+  elif [ -e "$dst" ] || [ -L "$dst" ]; then
+    echo "pulado:  $dst já existe e não aponta para $src"
+    return 0
+  else
+    ln -s "$src" "$dst"
+    echo "link:    $dst -> $src"
+  fi
+  case ":$PATH:" in
+    *":$bin:"*) ;;
+    *) echo "aviso: $bin não está no PATH; para usar o h2c, acrescente ao ~/.zshrc: export PATH=\"\$HOME/.local/bin:\$PATH\"" ;;
+  esac
+}
+
 link_file CLAUDE.md
 merge_settings
 link_items rules
 link_items agents
 link_items skills
+link_h2c
 
 command -v jq >/dev/null || echo "aviso: jq não encontrado (necessário para os hooks de formatação)"
 echo "Pronto. Vale a partir da próxima sessão do Claude Code."

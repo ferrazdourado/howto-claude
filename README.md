@@ -40,8 +40,8 @@ howto-claude/
 ├── local/
 │   └── settings.local.json.example      modelo de .claude/settings.local.json
 └── scripts/
-    ├── install.sh                       liga global/ em ~/.claude
-    └── novo-projeto.sh                  aplica um modelo de projeto
+    ├── install.sh                       liga global/ em ~/.claude e cria o comando h2c
+    └── novo-projeto.sh                  aplica um modelo de projeto (comando h2c)
 ```
 
 ## Instalação
@@ -56,15 +56,16 @@ O script instala em `~/.claude/`:
 - `CLAUDE.md`: vira link simbólico; o arquivo que já existir lá (e não for link) vai para `~/.claude/backup-<data>/`.
 - `settings.json`: **não** é link. As chaves de `global/settings.json` são mescladas no arquivo existente com `jq`: atualiza as que já existem, acrescenta as que faltam e mantém as demais. Objetos aninhados são mesclados chave a chave e listas (ex.: `permissions.allow`) são unidas, sem repetir itens. Antes de alterar, copia o original para o backup.
 - `rules/`, `agents/` e `skills/`: liga **item por item** e só acrescenta o que falta. Skills, agentes e regras de outras origens (plugins, claude.ai, Orca) ficam intactos. Um item com o mesmo nome que difere do repositório é pulado com aviso; uma cópia idêntica vai para o backup e vira link.
+- `h2c`: link em `~/.local/bin/` para `scripts/novo-projeto.sh`, para usá-lo de qualquer pasta. Se essa pasta não estiver no PATH, o script avisa; um `h2c` de outra origem não é sobrescrito.
 - Pode rodar de novo a qualquer momento para ligar itens novos do repositório.
 
-Em um projeto novo:
+Em um projeto novo, dentro da pasta dele:
 
 ```bash
-~/howto-claude/scripts/novo-projeto.sh init ~/projetos/meu-sistema python
+h2c init . python
 ```
 
-O uso é `novo-projeto.sh init [diretório] [linguagem]`, com `python`, `go`, `dart`, `swift` ou `typescript`. O exemplo copia `projeto/python/settings.json` para `.claude/settings.json`, copia `projeto/comum/rules/` para `.claude/rules/` e `projeto/comum/.mcp.json` para a raiz, acrescenta `projeto/python/CLAUDE.template.md` ao `CLAUDE.md` do projeto e coloca `.claude/settings.local.json` no `.gitignore`. Não sobrescreve `settings.json`, regras nem `.mcp.json` existentes, nem acrescenta o template se o `CLAUDE.md` já tiver a seção `## Arquitetura`. Com `.` ou sem o diretório, aplica na pasta atual. Sem a linguagem (`novo-projeto.sh init .`), aplica `projeto/default/` e não copia o Context7 (regra e `.mcp.json`). Os modelos não se chamam `CLAUDE.md` porque o Claude Code carregaria cada um como instrução de subpasta ao editar este repositório.
+O uso é `h2c init [diretório] [linguagem]` (`h2c` é o `scripts/novo-projeto.sh`), com `python`, `go`, `dart`, `swift` ou `typescript`. O exemplo copia `projeto/python/settings.json` para `.claude/settings.json`, copia `projeto/comum/rules/` para `.claude/rules/` e `projeto/comum/.mcp.json` para a raiz, acrescenta `projeto/python/CLAUDE.template.md` ao `CLAUDE.md` do projeto e coloca `.claude/settings.local.json` no `.gitignore`. Não sobrescreve `settings.json`, regras nem `.mcp.json` existentes, nem acrescenta o template se o `CLAUDE.md` já tiver a seção `## Arquitetura`. Com `.` ou sem o diretório, aplica na pasta atual. Sem a linguagem (`h2c init .`), aplica `projeto/default/` e não copia o Context7 (regra e `.mcp.json`). Os modelos não se chamam `CLAUDE.md` porque o Claude Code carregaria cada um como instrução de subpasta ao editar este repositório.
 
 > O Claude Code grava no `~/.claude/settings.json` (por exemplo, ao salvar modelo/esforço pelo `/model`). Essas mudanças ficam só lá; rodar o script de novo volta as chaves que estão no repositório para o valor do repositório.
 

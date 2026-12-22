@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Uso: scripts/novo-projeto.sh init [diretório] [linguagem]
+# Uso: h2c init [diretório] [linguagem] (h2c é o link criado pelo install.sh; ou scripts/novo-projeto.sh)
 # Linguagens: python, go, dart, swift, typescript; sem linguagem, aplica o modelo projeto/default.
 # Diretório "." ou omitido: o corrente. Para informar a linguagem, o diretório é obrigatório.
 # Copia o settings.json do modelo para .claude/ e acrescenta o template ao CLAUDE.md do projeto;
@@ -12,7 +12,7 @@ LINGUAGENS="python go dart swift typescript"
 falhar() {
   {
     echo "erro: $1"
-    echo "uso: novo-projeto.sh init [diretório] [linguagem]"
+    echo "uso: $(basename "$0") init [diretório] [linguagem]"
     echo "linguagens: $LINGUAGENS"
   } >&2
   exit 1
@@ -36,7 +36,8 @@ if [ -n "$LINGUAGEM" ] && ! eh_linguagem "$LINGUAGEM"; then
   falhar "linguagem desconhecida: $LINGUAGEM"
 fi
 
-REPO="$(cd "$(dirname "$0")/.." && pwd)"
+# readlink: pelo link h2c, $0 aponta para ~/.local/bin, não para o repositório.
+REPO="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
 SRC="$REPO/projeto/${LINGUAGEM:-default}"
 COMUM="$REPO/projeto/comum"
 
@@ -99,7 +100,7 @@ echo "Revise os caminhos de deny em .claude/settings.json antes de commitar."
 if [ -z "$LINGUAGEM" ]; then
   cat <<EOF
 Projeto iniciado com o modelo sem linguagem. Se o projeto for de outra linguagem, adeque:
-- Com modelo próprio (python, go, dart, swift, typescript): prefira novo-projeto.sh init <diretório> <linguagem>,
+- Com modelo próprio (python, go, dart, swift, typescript): prefira $(basename "$0") init <diretório> <linguagem>,
   num projeto ainda sem .claude/settings.json e sem a seção Arquitetura no CLAUDE.md.
 - Context7 não foi configurado: para ligá-lo, copie $COMUM/.mcp.json para a raiz,
   $COMUM/rules/context7.md para .claude/rules/ e ponha "context7" em enabledMcpjsonServers.

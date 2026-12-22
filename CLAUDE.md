@@ -1,6 +1,6 @@
 
 ## Arquitetura
-- Propósito: Este sistema serve de base para criação de projetos em linguagens utilizando o `Claude Code`, melhorando a eficiência do modelo além de economizar tokens. O `./scripts/install.sh` serve para iniciar as configurações do `Claude Code` e adicionar `SKILLs`. Já o `./scripts/novo-projeto.sh init [diretório] [linguagem]` serve para começar um novo projeto.
+- Propósito: Este sistema serve de base para criação de projetos em linguagens utilizando o `Claude Code`, melhorando a eficiência do modelo além de economizar tokens. O `./scripts/install.sh` serve para iniciar as configurações do `Claude Code` e adicionar `SKILLs`. Já o `./scripts/novo-projeto.sh init [diretório] [linguagem]` (comando `h2c`, criado pelo `install.sh`) serve para começar um novo projeto.
 - Estrutura:
   - `global/`: o que vai para `~/.claude/` (`CLAUDE.md`, `settings.json`, `agents/`, `skills/`)
   - `global/skills/design-patterns/`: `SKILL.md` é o índice; o conteúdo específico fica numa pasta por linguagem
