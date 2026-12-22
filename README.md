@@ -30,7 +30,7 @@ howto-claude/
 │   ├── comum/
 │   │   ├── .mcp.json                    Context7 do projeto
 │   │   └── rules/
-│   │       └── context7.md              quando consultar o Context7
+│   │       └── context7.md              uma consulta por conceito
 │   ├── default/     settings.json  CLAUDE.template.md
 │   ├── python/      settings.json  CLAUDE.template.md
 │   ├── go/          settings.json  CLAUDE.template.md
@@ -270,7 +270,7 @@ Um projeto **não consegue** ligar o Claude in Chrome pelo `settings.json` (prot
 
 ### Context7 (por projeto)
 
-Ligado só nos projetos de código: o `novo-projeto.sh` copia [`projeto/comum/.mcp.json`](projeto/comum/.mcp.json) para a raiz e [`context7.md`](projeto/comum/rules/context7.md) para `.claude/rules/`, e os modelos de `settings.json` já aprovam o servidor (`"enabledMcpjsonServers": ["context7"]`). Fora deles, nem o servidor nem a regra entram no contexto.
+Ligado só nos projetos de código: o `novo-projeto.sh` copia [`projeto/comum/.mcp.json`](projeto/comum/.mcp.json) para a raiz e [`context7.md`](projeto/comum/rules/context7.md) para `.claude/rules/`, e os modelos de `settings.json` já aprovam o servidor (`"enabledMcpjsonServers": ["context7"]`). Fora deles, nem o servidor nem a regra entram no contexto. A regra traz só o que o servidor não envia: quando usar e como escolher a biblioteca já vêm nas instruções dele.
 
 A chave vem da variável `CONTEXT7_API_KEY` e **não** vai para o git. Exporte-a no `~/.zshrc`:
 
