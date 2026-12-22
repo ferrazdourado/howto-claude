@@ -1,23 +1,45 @@
 #!/usr/bin/env bash
-# Uso: scripts/novo-projeto.sh <init|python|go|dart|swift|typescript> [diretório do projeto]
-# init aplica o modelo sem linguagem (projeto/default). Diretório "." ou omitido: o corrente.
-# Copia o settings.json do modelo para .claude/ e acrescenta o template
-# ao CLAUDE.md do projeto; fora do init, copia também as regras comuns e o .mcp.json comum.
-# Não sobrescreve arquivos existentes.
+# Uso: scripts/novo-projeto.sh init [diretório] [linguagem]
+# Linguagens: python, go, dart, swift, typescript; sem linguagem, aplica o modelo projeto/default.
+# Diretório "." ou omitido: o corrente. Para informar a linguagem, o diretório é obrigatório.
+# Copia o settings.json do modelo para .claude/ e acrescenta o template ao CLAUDE.md do projeto;
+# com linguagem, copia também as regras comuns e o .mcp.json comum.
+# Não sobrescreve arquivos existentes nem repete o template no CLAUDE.md.
 set -euo pipefail
 
-USO="informe init ou a linguagem: python, go, dart, swift ou typescript"
-MODELO="${1:?$USO}"
+LINGUAGENS="python go dart swift typescript"
+
+falhar() {
+  {
+    echo "erro: $1"
+    echo "uso: novo-projeto.sh init [diretório] [linguagem]"
+    echo "linguagens: $LINGUAGENS"
+  } >&2
+  exit 1
+}
+
+eh_linguagem() {
+  case " $LINGUAGENS " in
+    *" $1 "*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+[ "${1:-}" = init ] || falhar "o primeiro parâmetro deve ser init"
+[ $# -le 3 ] || falhar "parâmetros demais"
 TARGET="${2:-.}"
+LINGUAGEM="${3:-}"
+if eh_linguagem "$TARGET"; then
+  falhar "\"$TARGET\" é uma linguagem; informe antes o diretório (init . $TARGET). Para uma pasta com esse nome, use ./$TARGET"
+fi
+if [ -n "$LINGUAGEM" ] && ! eh_linguagem "$LINGUAGEM"; then
+  falhar "linguagem desconhecida: $LINGUAGEM"
+fi
+
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-case "$MODELO" in
-  init) SRC="$REPO/projeto/default" ;;
-  default) echo "modelo desconhecido: default; $USO"; exit 1 ;;
-  *) SRC="$REPO/projeto/$MODELO" ;;
-esac
+SRC="$REPO/projeto/${LINGUAGEM:-default}"
 COMUM="$REPO/projeto/comum"
 
-[ -d "$SRC" ] || { echo "modelo desconhecido: $MODELO; $USO"; exit 1; }
 mkdir -p "$TARGET/.claude"
 
 if [ -e "$TARGET/.claude/settings.json" ]; then
@@ -36,8 +58,8 @@ copiar_se_ausente() {
   fi
 }
 
-# O init não liga o Context7 (enabledMcpjsonServers vazio); o .mcp.json só geraria pedido de aprovação.
-if [ "$MODELO" != init ]; then
+# O modelo sem linguagem não liga o Context7 (enabledMcpjsonServers vazio); o .mcp.json só geraria pedido de aprovação.
+if [ -n "$LINGUAGEM" ]; then
   mkdir -p "$TARGET/.claude/rules"
   for rule in "$COMUM"/rules/*.md; do
     copiar_se_ausente "$rule" "$TARGET/.claude/rules/$(basename "$rule")"
@@ -45,17 +67,23 @@ if [ "$MODELO" != init ]; then
   copiar_se_ausente "$COMUM/.mcp.json" "$TARGET/.mcp.json"
 fi
 
-printf '\n' >> "$TARGET/CLAUDE.md"
-cat "$SRC/CLAUDE.template.md" >> "$TARGET/CLAUDE.md"
-echo "atualizado: $TARGET/CLAUDE.md"
+# Todos os templates começam por este título, que continua lá depois de o usuário preencher a seção.
+if grep -qxF '## Arquitetura' "$TARGET/CLAUDE.md" 2>/dev/null; then
+  echo "$TARGET/CLAUDE.md já tem a seção Arquitetura; não acrescentei o template. Compare com $SRC/CLAUDE.template.md"
+else
+  printf '\n' >> "$TARGET/CLAUDE.md"
+  cat "$SRC/CLAUDE.template.md" >> "$TARGET/CLAUDE.md"
+  echo "atualizado: $TARGET/CLAUDE.md"
+fi
 
 grep -qxF '.claude/settings.local.json' "$TARGET/.gitignore" 2>/dev/null \
   || echo '.claude/settings.local.json' >> "$TARGET/.gitignore"
 echo "Revise os caminhos de deny em .claude/settings.json antes de commitar."
-if [ "$MODELO" = init ]; then
+if [ -z "$LINGUAGEM" ]; then
   cat <<EOF
 Projeto iniciado com o modelo sem linguagem. Se o projeto for de outra linguagem, adeque:
-- Com modelo próprio (python, go, dart, swift, typescript): prefira rodar este script com a linguagem.
+- Com modelo próprio (python, go, dart, swift, typescript): prefira novo-projeto.sh init <diretório> <linguagem>,
+  num projeto ainda sem .claude/settings.json e sem a seção Arquitetura no CLAUDE.md.
 - Context7 não foi configurado: para ligá-lo, copie $COMUM/.mcp.json para a raiz,
   $COMUM/rules/context7.md para .claude/rules/ e ponha "context7" em enabledMcpjsonServers.
 - Sem LSP nem hook de formatação: acrescente-os ao .claude/settings.json conforme a linguagem.

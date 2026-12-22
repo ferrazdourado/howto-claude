@@ -63,10 +63,10 @@ O script instala em `~/.claude/`:
 Em um projeto novo:
 
 ```bash
-~/howto-claude/scripts/novo-projeto.sh python ~/projetos/meu-sistema
+~/howto-claude/scripts/novo-projeto.sh init ~/projetos/meu-sistema python
 ```
 
-Copia `projeto/python/settings.json` para `.claude/settings.json`, copia `projeto/comum/rules/` para `.claude/rules/` e `projeto/comum/.mcp.json` para a raiz, acrescenta `projeto/python/CLAUDE.template.md` ao `CLAUDE.md` do projeto e coloca `.claude/settings.local.json` no `.gitignore`. Não sobrescreve `settings.json`, regras nem `.mcp.json` existentes. Com `.` ou sem o diretório, aplica na pasta atual. Com `init` no lugar da linguagem (`novo-projeto.sh init .`), aplica `projeto/default/` e não copia o Context7 (regra e `.mcp.json`). Os modelos não se chamam `CLAUDE.md` porque o Claude Code carregaria cada um como instrução de subpasta ao editar este repositório.
+O uso é `novo-projeto.sh init [diretório] [linguagem]`, com `python`, `go`, `dart`, `swift` ou `typescript`. O exemplo copia `projeto/python/settings.json` para `.claude/settings.json`, copia `projeto/comum/rules/` para `.claude/rules/` e `projeto/comum/.mcp.json` para a raiz, acrescenta `projeto/python/CLAUDE.template.md` ao `CLAUDE.md` do projeto e coloca `.claude/settings.local.json` no `.gitignore`. Não sobrescreve `settings.json`, regras nem `.mcp.json` existentes, nem acrescenta o template se o `CLAUDE.md` já tiver a seção `## Arquitetura`. Com `.` ou sem o diretório, aplica na pasta atual. Sem a linguagem (`novo-projeto.sh init .`), aplica `projeto/default/` e não copia o Context7 (regra e `.mcp.json`). Os modelos não se chamam `CLAUDE.md` porque o Claude Code carregaria cada um como instrução de subpasta ao editar este repositório.
 
 > O Claude Code grava no `~/.claude/settings.json` (por exemplo, ao salvar modelo/esforço pelo `/model`). Essas mudanças ficam só lá; rodar o script de novo volta as chaves que estão no repositório para o valor do repositório.
 
