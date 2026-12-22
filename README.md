@@ -51,6 +51,8 @@ git clone <url> ~/howto-claude
 ~/howto-claude/scripts/install.sh
 ```
 
+Funciona em macOS e Linux e exige o `jq` (`brew install jq`, `sudo apt install jq`); sem ele, o script para antes de alterar qualquer coisa.
+
 O script instala em `~/.claude/`:
 
 - `CLAUDE.md`: vira link simbólico; o arquivo que já existir lá (e não for link) vai para `~/.claude/backup-<data>/`.
@@ -276,7 +278,7 @@ Um projeto **não consegue** ligar o Claude in Chrome pelo `settings.json` (prot
 
 Ligado só nos projetos de código: o `novo-projeto.sh` copia [`projeto/comum/.mcp.json`](projeto/comum/.mcp.json) para a raiz e [`context7.md`](projeto/comum/rules/context7.md) para `.claude/rules/`, e os modelos de `settings.json` já aprovam o servidor (`"enabledMcpjsonServers": ["context7"]`). Fora deles, nem o servidor nem a regra entram no contexto. A regra traz só o que o servidor não envia: quando usar e como escolher a biblioteca já vêm nas instruções dele.
 
-A chave vem da variável `CONTEXT7_API_KEY` e **não** vai para o git. Exporte-a no `~/.zshrc`:
+A chave vem da variável `CONTEXT7_API_KEY` e **não** vai para o git. Exporte-a no `~/.zshrc` (zsh) ou `~/.bashrc` (bash):
 
 ```bash
 export CONTEXT7_API_KEY="<sua-chave>"

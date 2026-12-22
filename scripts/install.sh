@@ -20,6 +20,13 @@ set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 DEST="$HOME/.claude"
 BACKUP="$DEST/backup-$(date +%Y%m%d-%H%M%S)"
+
+# Antes de qualquer alteração, para não deixar a instalação pela metade.
+command -v jq >/dev/null || {
+  echo "erro: jq não encontrado; é usado para mesclar o settings.json e nos hooks de formatação." >&2
+  echo "Instale-o (ex.: brew install jq, sudo apt install jq) e rode de novo. Nada foi alterado." >&2
+  exit 1
+}
 mkdir -p "$DEST"
 
 to_backup() {
@@ -44,7 +51,6 @@ link_file() {
 # repetir). As demais ficam intactas.
 merge_settings() {
   local src="$REPO/global/settings.json" dst="$DEST/settings.json"
-  command -v jq >/dev/null || { echo "erro:    jq é necessário para mesclar $dst" >&2; return 1; }
   jq empty "$src" || { echo "erro:    $src não é JSON válido" >&2; return 1; }
 
   # Versões antigas deste script ligavam o arquivo; troca por um arquivo real.
@@ -126,7 +132,7 @@ link_items() {
 
 link_h2c() {
   local src="$REPO/scripts/novo-projeto.sh" bin="$HOME/.local/bin"
-  local dst="$bin/h2c"
+  local dst="$bin/h2c" rc
   mkdir -p "$bin"
   if [ -L "$dst" ] && [ "$(readlink "$dst")" = "$src" ]; then
     echo "ok:      $dst"
@@ -139,7 +145,14 @@ link_h2c() {
   fi
   case ":$PATH:" in
     *":$bin:"*) ;;
-    *) echo "aviso: $bin não está no PATH; para usar o h2c, acrescente ao ~/.zshrc: export PATH=\"\$HOME/.local/bin:\$PATH\"" ;;
+    *)
+      case "${SHELL:-}" in
+        */zsh) rc="~/.zshrc" ;;
+        */bash) rc="~/.bashrc" ;;
+        *) rc="arquivo de configuração do seu shell" ;;
+      esac
+      echo "aviso: $bin não está no PATH; para usar o h2c, acrescente ao $rc: export PATH=\"\$HOME/.local/bin:\$PATH\""
+      ;;
   esac
 }
 
@@ -150,5 +163,4 @@ link_items agents
 link_items skills
 link_h2c
 
-command -v jq >/dev/null || echo "aviso: jq não encontrado (necessário para os hooks de formatação)"
 echo "Pronto. Vale a partir da próxima sessão do Claude Code."

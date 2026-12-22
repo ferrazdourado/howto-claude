@@ -93,7 +93,12 @@ avisar_lsp() {
   case "$LINGUAGEM" in
     python) plugin=pyright-lsp binario=pyright-langserver instalar="uv tool install 'pyright[nodejs]'" ;;
     go) plugin=gopls-lsp binario=gopls instalar="go install golang.org/x/tools/gopls@latest" ;;
-    swift) plugin=swift-lsp binario=sourcekit-lsp instalar="xcode-select --install" ;;
+    swift) plugin=swift-lsp binario=sourcekit-lsp
+      if [ "$(uname -s)" = Darwin ]; then
+        instalar="xcode-select --install"
+      else
+        instalar="# instale a toolchain: https://www.swift.org/install/"
+      fi ;;
     typescript) plugin=typescript-lsp binario=typescript-language-server
       instalar="npm install -g typescript-language-server typescript" ;;
     *) return 0 ;;
