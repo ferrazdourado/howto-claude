@@ -58,6 +58,23 @@ copiar_se_ausente() {
   fi
 }
 
+# Mostra como instalar o plugin de LSP que o settings.json liga e, se faltar no PATH, o binário dele.
+avisar_lsp() {
+  local plugin binario instalar
+  case "$LINGUAGEM" in
+    python) plugin=pyright-lsp binario=pyright-langserver instalar="npm install -g pyright" ;;
+    go) plugin=gopls-lsp binario=gopls instalar="go install golang.org/x/tools/gopls@latest" ;;
+    swift) plugin=swift-lsp binario=sourcekit-lsp instalar="xcode-select --install" ;;
+    typescript) plugin=typescript-lsp binario=typescript-language-server
+      instalar="npm install -g typescript-language-server typescript" ;;
+    *) return 0 ;;
+  esac
+  echo "LSP: o settings.json liga o plugin $plugin, mas não o instala. Se ainda não o instalou, rode:"
+  printf '  cd %q\n' "$(cd "$TARGET" && pwd)"
+  command -v "$binario" >/dev/null || echo "  $instalar   # $binario não está no PATH"
+  echo "  claude plugin install $plugin@claude-plugins-official --scope project"
+}
+
 # O modelo sem linguagem não liga o Context7 (enabledMcpjsonServers vazio); o .mcp.json só geraria pedido de aprovação.
 if [ -n "$LINGUAGEM" ]; then
   mkdir -p "$TARGET/.claude/rules"
@@ -91,4 +108,5 @@ Projeto iniciado com o modelo sem linguagem. Se o projeto for de outra linguagem
 EOF
 else
   echo "O Context7 lê a chave de CONTEXT7_API_KEY; exporte-a no shell antes de abrir o Claude Code."
+  avisar_lsp
 fi

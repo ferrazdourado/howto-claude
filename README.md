@@ -234,18 +234,21 @@ Cada modelo traz uma seção **Arquitetura** para preencher (propósito, estrutu
 |---|---|---|---|---|---|
 | Default | [`settings.json`](projeto/default/settings.json) · [`CLAUDE.template.md`](projeto/default/CLAUDE.template.md) | — | — | `.env`, `.env.*`, `secrets/`, `dados/` | Sem Context7. Libera só `git status/diff/add/commit`; nega `git push`, `Artifact`, `ScheduleWakeup` e `ListAgents`. |
 | Python | [`settings.json`](projeto/python/settings.json) · [`CLAUDE.template.md`](projeto/python/CLAUDE.template.md) | `pyright-lsp` (binário: `pyright`) | `ruff format` | `.env`, `secrets/`, `dados/` | `pytest -q --tb=short` nos testes da tarefa. |
-| Go | [`settings.json`](projeto/go/settings.json) · [`CLAUDE.template.md`](projeto/go/CLAUDE.template.md) | `gopls-lsp` (já ligado no global; `gopls` precisa estar no PATH) | `gofmt -w` | `.env`, `secrets/`, `*.pem`, `*.key` | Troque por `goimports -w` se usar. `go test -race` em código concorrente. |
+| Go | [`settings.json`](projeto/go/settings.json) · [`CLAUDE.template.md`](projeto/go/CLAUDE.template.md) | `gopls-lsp` (desligado no global, ligado pelo modelo; binário: `gopls`) | `gofmt -w` | `.env`, `secrets/`, `*.pem`, `*.key` | Troque por `goimports -w` se usar. `go test -race` em código concorrente. |
 | Dart/Flutter | [`settings.json`](projeto/dart/settings.json) · [`CLAUDE.template.md`](projeto/dart/CLAUDE.template.md) | **Sem plugin oficial** | `dart format` | `.env`, `key.properties`, `*.jks`, `*.keystore` | Sem LSP, `flutter analyze` faz a verificação. Dá para criar um plugin próprio com `.lsp.json` apontando para `dart language-server`. Confira se seu Flutter aceita `--reporter failures-only`. |
 | Swift | [`settings.json`](projeto/swift/settings.json) · [`CLAUDE.template.md`](projeto/swift/CLAUDE.template.md) | `swift-lsp` (`sourcekit-lsp` vem com a toolchain) | `swift format --in-place` | `.env`, `*.p12`, `*.p8`, `*.mobileprovision` | `xcodebuild` sempre com `-quiet`. Em `.xcodeproj`, o `sourcekit-lsp` pode exigir um build server (ex.: `xcode-build-server`). `swift format` só a partir da toolchain Swift 6. |
 | TypeScript/JS | [`settings.json`](projeto/typescript/settings.json) · [`CLAUDE.template.md`](projeto/typescript/CLAUDE.template.md) | `typescript-lsp` (binário: `typescript-language-server`) | `prettier --write` | `.env`, `.env.*` | `npx` liberado só para ferramentas específicas: `Bash(npx *)` permitiria baixar e executar qualquer pacote. `npm publish` bloqueado. |
 
 Sem modelo próprio, mas com plugin oficial: Java (`jdtls-lsp`, binário `jdtls`) e C/C++ (`clangd-lsp`, binário `clangd`, que vem com o Xcode Command Line Tools). Úteis ao navegar em repositórios grandes nessas linguagens; ligue com `enabledPlugins` no `.claude/settings.local.json` do repositório.
 
-Instalar um plugin de LSP (uma vez por máquina):
+O `settings.json` do modelo só **liga** o plugin de LSP. Sem instalá-lo, o Claude Code avisa que o plugin "is on in project settings but isn't installed here". O `novo-projeto.sh` mostra os comandos da linguagem no fim; em Python, na pasta do projeto:
 
+```bash
+npm install -g pyright   # binário, uma vez por máquina
+claude plugin install pyright-lsp@claude-plugins-official --scope project
 ```
-/plugin install pyright-lsp@claude-plugins-official
-```
+
+`--scope project` evita ligar o plugin nos outros projetos. Reinicie o Claude Code depois de instalar.
 
 Para conferir se o servidor subiu: peça uma edição com erro de tipo; deve aparecer `Found N new diagnostic issues`. Se não aparecer, veja a aba **Errors** em `/plugin`.
 

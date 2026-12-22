@@ -19,7 +19,7 @@
   - `CLAUDE.md`, agentes e skills de `global/` são links em `~/.claude/`: editá-los aqui vale para todos os projetos. Já `global/settings.json` só vale depois de rodar `install.sh`.
   - O merge do `settings.json` une listas: remover um item em `global/settings.json` não o remove de `~/.claude/settings.json`.
   - `novo-projeto.sh` detecta modelo já aplicado pelo título `## Arquitetura`; todo template precisa começar por ele.
-  - Linguagem nova: criar `projeto/<linguagem>/`, incluir em `LINGUAGENS` no `novo-projeto.sh` e atualizar o README.
+  - Linguagem nova: criar `projeto/<linguagem>/`, incluir em `LINGUAGENS` e em `avisar_lsp` (se houver plugin de LSP) no `novo-projeto.sh` e atualizar o README.
   - Mudou estrutura ou uso dos scripts: atualize o README, que descreve ambos.
 
 ## Salvando contexto
