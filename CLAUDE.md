@@ -1,15 +1,26 @@
 
 ## Arquitetura
-<!-- Preencha em poucas linhas. É o que mais reduz tokens: o Claude deixa de reexplorar o projeto a cada sessão. -->
-- Propósito: Este sistema serve de base para criação de projetos em liguagens utilizando o `Claude Code`, melhorando a eficiência do modelo além de economizar tokens. O `./scripts/install.sh` serve para iniciar as configurações do `Claude Code` e adicionar `SKILLs`. Já o `./scripts/novo-projeto.sh init [diretório] [linguagem]` serve para começar um novo projeto.
+- Propósito: Este sistema serve de base para criação de projetos em linguagens utilizando o `Claude Code`, melhorando a eficiência do modelo além de economizar tokens. O `./scripts/install.sh` serve para iniciar as configurações do `Claude Code` e adicionar `SKILLs`. Já o `./scripts/novo-projeto.sh init [diretório] [linguagem]` serve para começar um novo projeto.
 - Estrutura:
-  - `src/<pacote>/domain/`: entidades e regras
-  - `src/<pacote>/services/`: casos de uso
-  - `src/<pacote>/infra/`: banco, HTTP, integrações
-  - `tests/`: espelha `src/`
-- Fluxo principal: <ex.: requisição → handler → serviço → repositório → banco>
-- Decisões que não devem ser revertidas: <ex.: valores monetários em centavos; sem ORM no domínio>
-- Armadilhas: <comportamentos não óbvios, dependências frágeis, arquivos gerados>
+  - `global/`: o que vai para `~/.claude/` (`CLAUDE.md`, `settings.json`, `agents/`, `skills/`)
+  - `global/skills/design-patterns/`: `SKILL.md` é o índice; o conteúdo específico fica numa pasta por linguagem
+  - `projeto/<linguagem>/`: `settings.json` e `CLAUDE.template.md` de cada modelo; `default/` é o modelo sem linguagem
+  - `projeto/comum/`: `.mcp.json` e `rules/` copiados para todo projeto com linguagem
+  - `local/`: exemplo de `.claude/settings.local.json`
+  - `scripts/`: `install.sh` e `novo-projeto.sh`
+- Fluxo principal:
+  - `install.sh`: `global/` → `~/.claude/` (links simbólicos; `settings.json` é mesclado com `jq`)
+  - `novo-projeto.sh`: `projeto/<linguagem>/` + `projeto/comum/` → cópia no projeto de destino
+- Decisões que não devem ser revertidas:
+  - Os scripts não sobrescrevem sem backup o que já existe no destino; item diferente é pulado com aviso.
+  - Os modelos se chamam `CLAUDE.template.md`: com o nome `CLAUDE.md`, o Claude Code os carregaria como instrução de subpasta.
+  - O Context7 só é ligado em projetos com linguagem, nunca em `global/` nem em `default/`.
+- Armadilhas:
+  - `CLAUDE.md`, agentes e skills de `global/` são links em `~/.claude/`: editá-los aqui vale para todos os projetos. Já `global/settings.json` só vale depois de rodar `install.sh`.
+  - O merge do `settings.json` une listas: remover um item em `global/settings.json` não o remove de `~/.claude/settings.json`.
+  - `novo-projeto.sh` detecta modelo já aplicado pelo título `## Arquitetura`; todo template precisa começar por ele.
+  - Linguagem nova: criar `projeto/<linguagem>/`, incluir em `LINGUAGENS` no `novo-projeto.sh` e atualizar o README.
+  - Mudou estrutura ou uso dos scripts: atualize o README, que descreve ambos.
 
 ## Salvando contexto
 - Caso exista MCPs conectados utilizando contexto sem necessidade, me avise e me oriente como desabilitar, adicionando a configuração local `.claude/settings.json` ou via aba de configuração. Faça o mesmo para `Tools`.
