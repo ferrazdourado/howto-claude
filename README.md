@@ -21,7 +21,7 @@ howto-claude/
 │   └── skills/
 │       ├── design-patterns/
 │       │   ├── SKILL.md                 índice e regras gerais
-│       │   └── <linguagem>/              dart, go, python, swift, typescript
+│       │   └── <linguagem>/             dart, go, python, swift, typescript
 │       │       ├── arquitetura.md
 │       │       └── padroes.md
 │       └── security-review/
@@ -165,11 +165,11 @@ Pasta: [`global/skills/design-patterns/`](global/skills/design-patterns/)
 | Arquivo | Conteúdo |
 |---|---|
 | [`SKILL.md`](global/skills/design-patterns/SKILL.md) | Índice das linguagens e regras gerais. |
-| [`dart.md`](global/skills/design-patterns/dart.md) | Camadas, Repository, sealed classes, Result, imutabilidade. |
-| [`go.md`](global/skills/design-patterns/go.md) | Interfaces pequenas, construtores, functional options, erros com `%w`, context, errgroup. |
-| [`python.md`](global/skills/design-patterns/python.md) | Value objects, Protocol, Repository, service layer, exceções de domínio. |
-| [`swift.md`](global/skills/design-patterns/swift.md) | Structs, protocolos, MVVM, enums com valores associados, actors. |
-| [`typescript.md`](global/skills/design-patterns/typescript.md) | Unions discriminadas, validação nas bordas, injeção por parâmetro, imutabilidade. |
+| [`dart/`](global/skills/design-patterns/dart/) | Camadas, Repository, sealed classes, Result, imutabilidade. |
+| [`go/`](global/skills/design-patterns/go/) | Interfaces pequenas, construtores, functional options, erros com `%w`, context, errgroup. |
+| [`python/`](global/skills/design-patterns/python/) | Value objects, Protocol, Repository, service layer, exceções de domínio. |
+| [`swift/`](global/skills/design-patterns/swift/) | Structs, protocolos, MVVM, enums com valores associados, actors. |
+| [`typescript/`](global/skills/design-patterns/typescript/) | Unions discriminadas, validação nas bordas, injeção por parâmetro, imutabilidade. |
 
 - Um arquivo por linguagem: só a linguagem da tarefa entra no contexto.
 - **Não** importe a skill no `CLAUDE.md` com `@...`: isso a carregaria em toda sessão.
