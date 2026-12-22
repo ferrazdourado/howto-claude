@@ -2,6 +2,7 @@
   "model": "opus",
   "language": "Português",
   "effortLevel": "high",
+  "autoCompactWindow": 200000,
   "disableClaudeAiConnectors": true,
   "permissions": {
     "defaultMode": "auto"

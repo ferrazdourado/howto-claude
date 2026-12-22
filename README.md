@@ -107,7 +107,7 @@ Arquivo: [`global/settings.json`](global/settings.json)
 | `env.CLAUDE_CODE_SUBAGENT_MODEL` | Modelo dos subagentes **que não definem modelo próprio** (ex.: general-purpose). | Prioridade: parâmetro da chamada → campo `model` do agente → esta variável → modelo da sessão. |
 | `enabledPlugins` | Liga/desliga plugins por escopo. | Plugins de LSP dão diagnóstico após cada edição e navegação por símbolo. |
 | `modelSettings.<modelo>.effortLevel` | Esforço padrão por modelo. | No arquivo **de usuário**, o `effortLevel` de nível superior é **ignorado** para Opus 5.5, Sonnet 5.5, Haiku 5.5 e Fable 5.2; por isso ele fica aqui dentro. `max` não é aceito como padrão; use `/effort max` quando precisar. |
-| `modelSettings.<modelo>.autoCompactWindow` | Tamanho de contexto que dispara a compactação automática. | Mínimo 100000. Janela menor = requisições menores, compactações mais frequentes. |
+| `autoCompactWindow` | Janela que dispara a compactação automática, em todos os modelos (200000 aqui). | Mínimo 100000. Janela menor = requisições menores, compactações mais frequentes. Numa tarefa grande: `claude --autocompact 400k`. `modelSettings.<modelo>.autoCompactWindow` (gravado pelo `/autocompact`) tem prioridade para aquele modelo. |
 
 **Fora do arquivo:**
 
