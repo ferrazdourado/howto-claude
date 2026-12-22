@@ -3,7 +3,9 @@
   "language": "Português",
   "effortLevel": "high",
   "disableClaudeAiConnectors": true,
-  "syncClaudeAiPlugins": false,
+  "permissions": {
+    "defaultMode": "auto"
+  },
   "env": {
     "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
   },
