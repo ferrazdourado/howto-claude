@@ -245,7 +245,7 @@ Sem modelo próprio, mas com plugin oficial: Java (`jdtls-lsp`, binário `jdtls`
 O `settings.json` do modelo só **liga** o plugin de LSP. Sem instalá-lo, o Claude Code avisa que o plugin "is on in project settings but isn't installed here". O `novo-projeto.sh` mostra os comandos da linguagem no fim; em Python, na pasta do projeto:
 
 ```bash
-npm install -g pyright   # binário, uma vez por máquina
+uv tool install 'pyright[nodejs]'   # binário com Node próprio, uma vez por máquina
 claude plugin install pyright-lsp@claude-plugins-official --scope project
 ```
 

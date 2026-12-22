@@ -63,7 +63,7 @@ copiar_se_ausente() {
 avisar_lsp() {
   local plugin binario instalar
   case "$LINGUAGEM" in
-    python) plugin=pyright-lsp binario=pyright-langserver instalar="npm install -g pyright" ;;
+    python) plugin=pyright-lsp binario=pyright-langserver instalar="uv tool install 'pyright[nodejs]'" ;;
     go) plugin=gopls-lsp binario=gopls instalar="go install golang.org/x/tools/gopls@latest" ;;
     swift) plugin=swift-lsp binario=sourcekit-lsp instalar="xcode-select --install" ;;
     typescript) plugin=typescript-lsp binario=typescript-language-server
